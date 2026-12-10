@@ -40,7 +40,17 @@ function generateProofCode(): string {
 }
 
 function buildProofSql(code: string): string {
-  return `create or replace function public.seal_proof() returns text language sql as $$ select '${code}' $$; grant execute on function public.seal_proof() to anon;`;
+  // Returns the code (ownership proof) and the NAMES of public tables (never rows).
+  // Needed because new projects only list tables to secret keys.
+  return [
+    `drop function if exists public.seal_proof();`,
+    `create function public.seal_proof() returns json`,
+    `language sql security definer set search_path = '' as $$`,
+    `  select json_build_object('code', '${code}', 'tables',`,
+    `    (select coalesce(json_agg(tablename order by tablename), '[]'::json) from pg_catalog.pg_tables where schemaname = 'public'))`,
+    `$$;`,
+    `grant execute on function public.seal_proof() to anon;`,
+  ].join("\n");
 }
 
 const REMOVAL_SQL = "drop function public.seal_proof();";
@@ -278,6 +288,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return jsonResponse({ error: "not proven" }, 403);
   }
 
+  let proofTables: string[] = [];
   try {
     const proofRes = await fetchWithTimeout(
       `${guard.projectUrl}/rest/v1/rpc/seal_proof`,
@@ -297,7 +308,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     const proofValue = await proofRes.json();
-    if (proofValue !== projectRow.proof_code) {
+    const proofCode = typeof proofValue === "string" ? proofValue : proofValue?.code;
+    if (Array.isArray(proofValue?.tables)) {
+      proofTables = proofValue.tables
+        .filter((t: unknown) => typeof t === "string" && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(t as string))
+        .slice(0, MAX_TABLES);
+    }
+    if (proofCode !== projectRow.proof_code) {
       return jsonResponse({ error: "not proven" }, 403);
     }
   } catch {
@@ -332,6 +349,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     openapiAvailable = false;
   }
 
+  for (const t of proofTables) {
+    if (!discoveredTables.includes(t) && discoveredTables.length < MAX_TABLES) discoveredTables.push(t);
+  }
   if (discoveredTables.length === 0 && guard.tables.length > 0) {
     discoveredTables = guard.tables.slice(0, MAX_TABLES);
   }
@@ -408,6 +428,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const readableCount = tableFindings.filter((t) => t.status === "READABLE").length;
   const nothingVisibleCount = tableFindings.filter((t) => t.status === "NOTHING_VISIBLE").length;
   const deniedCount = tableFindings.filter((t) => t.status === "DENIED").length;
+  // Never call an empty scan GREEN: no tables probed = nothing proven.
+  if (tableFindings.length === 0) {
+    return jsonResponse({
+      action: "scan", project_ref: guard.projectRef, verdict: "UNKNOWN",
+      error: "No tables found to check. Re-run the proof SQL (it lists your public tables) or type table names.",
+      auth: { open_signup: openSignup, anonymous_signin: anonymousSignIn, note: authNote },
+      storage: { visible_buckets: visibleBuckets, public_buckets: publicBuckets, note: storageNote },
+      removal_sql: REMOVAL_SQL,
+    });
+  }
   const verdict = readableCount > 0 ? "RED" : "GREEN";
 
   // Persist scan + findings (table names + counts + fix only — no row values, no key)
