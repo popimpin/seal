@@ -47,11 +47,13 @@ const REMOVAL_SQL = "drop function public.seal_proof();";
 
 function buildFixSql(table: string): string {
   return [
+    `-- Closes the table to visitors at once (RLS with no policy = nobody but the service role).`,
     `alter table public.${table} enable row level security;`,
-    `create policy "owner_only_${table}" on public.${table}`,
-    `  for all to authenticated`,
-    `  using (auth.uid() = user_id)`,
-    `  with check (auth.uid() = user_id);`,
+    `-- Then let each signed-in user see only their own rows (rename user_id to your owner column):`,
+    `-- create policy "owner_only_${table}" on public.${table}`,
+    `--   for all to authenticated`,
+    `--   using ((select auth.uid()) = user_id)`,
+    `--   with check ((select auth.uid()) = user_id);`,
   ].join("\n");
 }
 
@@ -214,6 +216,26 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // Service-role client used only for inserts/upserts
   const serviceClient = createClient(supabaseUrl, serviceRoleKey);
 
+  // Per-user rate limit over ALL attempts (issue or scan, proven or not): 1 / 10 s, 30 / hour.
+  // Counted before any outbound fetch, so failed proofs cost the caller too.
+  const now = Date.now();
+  const [recentRes, hourlyRes] = await Promise.all([
+    serviceClient.from("attempts").select("id", { count: "exact", head: true })
+      .eq("owner", user.id).gte("created_at", new Date(now - 10_000).toISOString()),
+    serviceClient.from("attempts").select("id", { count: "exact", head: true })
+      .eq("owner", user.id).gte("created_at", new Date(now - 3_600_000).toISOString()),
+  ]);
+  if (recentRes.error || hourlyRes.error) {
+    return jsonResponse({ error: "Rate limit check failed" }, 503);
+  }
+  if ((recentRes.count ?? 0) >= 1) {
+    return jsonResponse({ error: "Rate limit: wait 10 seconds between requests" }, 429);
+  }
+  if ((hourlyRes.count ?? 0) >= 30) {
+    return jsonResponse({ error: "Rate limit: maximum 30 requests per hour" }, 429);
+  }
+  await serviceClient.from("attempts").insert({ owner: user.id, action: guard.action });
+
   if (guard.action === "issue") {
     const proofCode = generateProofCode();
 
@@ -242,38 +264,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
       proof_sql: buildProofSql(proofCode),
       removal_sql: REMOVAL_SQL,
     });
-  }
-
-  // Per-user rate limit: 1 scan / 10 s and 30 / hour
-  const now = Date.now();
-  const tenSecondsAgo = new Date(now - 10_000).toISOString();
-  const oneHourAgo = new Date(now - 3_600_000).toISOString();
-
-  const [recentRes, hourlyRes] = await Promise.all([
-    userClient
-      .from("scans")
-      .select("id", { count: "exact", head: true })
-      .eq("owner", user.id)
-      .gte("created_at", tenSecondsAgo),
-    userClient
-      .from("scans")
-      .select("id", { count: "exact", head: true })
-      .eq("owner", user.id)
-      .gte("created_at", oneHourAgo),
-  ]);
-
-  if ((recentRes.count ?? 0) >= 1) {
-    return jsonResponse(
-      { error: "Rate limit: wait 10 seconds between scans" },
-      400,
-    );
-  }
-
-  if ((hourlyRes.count ?? 0) >= 30) {
-    return jsonResponse(
-      { error: "Rate limit: maximum 30 scans per hour" },
-      400,
-    );
   }
 
   // Verify ownership proof via user's issued proof_code
