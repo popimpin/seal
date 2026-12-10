@@ -565,6 +565,14 @@
 
       function renderResults(data) {
         resultsCard.classList.remove("hidden");
+        if (data.verdict === "UNKNOWN") {
+          verdictBanner.className = "verdict";
+          verdictBanner.textContent = "NOT CHECKED — " + (data.error || "no tables found");
+          authNoteEl.textContent = data.auth?.note ? `Auth: ${data.auth.note}` : "";
+          storageNoteEl.textContent = data.storage?.note ? `Storage: ${data.storage.note}` : "";
+          findingsList.innerHTML = "";
+          return;
+        }
         const isRed = data.verdict === "RED";
         verdictBanner.className = `verdict ${isRed ? "RED" : "GREEN"}`;
         verdictBanner.textContent = isRed
