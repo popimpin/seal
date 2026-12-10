@@ -41,6 +41,23 @@
       -webkit-font-smoothing: antialiased;
     }
 
+
+    .intro { display:grid; gap:14px; margin: 4px 0 22px; }
+    .intro .lede { font-size: 1.05rem; color: var(--text); line-height: 1.5; margin: 0; }
+    .intro .lede b { color: var(--red); }
+    .cta-row { display:flex; gap:10px; flex-wrap:wrap; }
+    .cta { display:inline-block; padding:12px 18px; border-radius:10px; font-weight:700; text-decoration:none; }
+    .cta.primary { background: var(--accent); color: var(--accent-ink); }
+    .cta.ghost { border:1px solid var(--border); color: var(--text); }
+    .steps { list-style:none; padding:0; margin:0; display:grid; gap:8px; counter-reset: s; }
+    .steps li { counter-increment: s; background: var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 12px 10px 44px; position:relative; color: var(--muted); }
+    .steps li::before { content: counter(s); position:absolute; left:12px; top:10px; width:22px; height:22px; border-radius:50%; background: var(--accent); color: var(--accent-ink); font-weight:800; font-size:.8rem; display:grid; place-items:center; }
+    .steps li b { color: var(--text); }
+    .demo-video { width:100%; max-height:560px; border-radius:14px; border:1px solid var(--border); background:#000; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .chip { font: 600 .78rem var(--mono); padding:5px 9px; border-radius:999px; border:1px solid var(--border); color: var(--muted); }
+    .chip.on { border-color: var(--accent); color: var(--accent); }
+    .section-label { font: 700 .75rem var(--mono); letter-spacing:.08em; color: var(--muted); text-transform: uppercase; margin: 6px 0 -4px; }
     .wrap {
       max-width: 680px;
       margin: 0 auto;
@@ -316,6 +333,34 @@
       <h1>Is your Supabase sealed?</h1>
       <p>Scan your own Supabase project in 30 seconds with only your publishable key. Proves ownership first. Never reads a row.</p>
     </header>
+
+    <section class="intro" aria-label="What Seal is">
+      <p class="lede">Most Supabase apps built tonight were written by an AI that <i>assumed</i> its security policies were right. One table without Row Level Security means <b>anyone holding your public key can read every row</b>, and that key is in your page's source.</p>
+      <p class="lede">Seal checks for exactly that, safely. You prove the project is yours, Seal looks at it the way a stranger would, and every table comes back red or green with the SQL that fixes it.</p>
+      <div class="cta-row">
+        <a class="cta primary" href="#auth-card">Scan my project &darr;</a>
+        <a class="cta ghost" href="https://github.com/popimpin/seal">Code + tests on GitHub</a>
+      </div>
+      <div class="section-label">Watch: red to green in 60 seconds</div>
+      <video class="demo-video" src="demo.mp4" autoplay muted loop playsinline controls preload="metadata" aria-label="Demo: sign in, proof, scan shows RED, apply fix, re-scan shows GREEN"></video>
+      <div class="section-label">How it works</div>
+      <ol class="steps">
+        <li><b>Sign in</b> with GitHub or anonymously.</li>
+        <li><b>Paste your project URL + publishable key.</b> It stays in your browser and is never stored.</li>
+        <li><b>Run one line of SQL</b> we give you. A unique code proves the project is yours, so nobody can scan an app they don't own.</li>
+        <li><b>Scan.</b> Seal reads only row <i>counts</i>, never a row. Tables come back RED (readable by anyone) or GREEN.</li>
+        <li><b>Copy the fix, re-scan, watch it turn green.</b> Then drop the proof function with the line we give you.</li>
+      </ol>
+      <div class="section-label">Safe by design</div>
+      <div class="chips">
+        <span class="chip on">read-only</span><span class="chip on">never reads a row</span><span class="chip on">ownership proof first</span>
+        <span class="chip on">secret keys refused</span><span class="chip on">key never stored</span><span class="chip on">rate limited</span>
+      </div>
+      <div class="section-label">Built tonight on Supabase</div>
+      <div class="chips">
+        <span class="chip">Auth: GitHub + anonymous</span><span class="chip">Postgres + RLS</span><span class="chip">Edge Function</span><span class="chip">Realtime board</span>
+      </div>
+    </section>
 
     <div id="config-warning" class="status-msg err hidden">
       Missing <code>docs/config.js</code> (<code>window.SEAL_CONFIG = { url, key }</code>).
