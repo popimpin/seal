@@ -4,6 +4,8 @@
 
 <img src="docs/qr.png" width="180" alt="QR code to popimpin.github.io/seal">
 
+**▶ [Watch the 66-second demo](https://popimpin.github.io/seal/demo.mp4)**: sign in → proof → RED → fix → GREEN, recorded on the live site ([`tests/record_demo.py`](tests/record_demo.py)).
+
 Everyone here built a Supabase app tonight with an AI, and the AI assumed its policies were right.
 Seal makes them prove it. Seal scans **your own** project. It proves the project is yours first, uses only
 the publishable key, and never reads a row. You get red or green per table, plus the fix.
