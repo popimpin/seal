@@ -118,3 +118,10 @@ Deno.test("validateRequestBody enforces action and sanitizes tables", () => {
     assertEquals(validScan.tables, ["users", "posts"]);
   }
 });
+
+Deno.test("validateAnonKey: allowlist refuses near-misses (found live 2026-12-10)", () => {
+  for (const k of ["SB_SECRET_abcdefghijklmnop", "Sb_Secret_abcdefghijklmnop", "random-string", "sb_publishable_", "a.b.c"]) {
+    const r = validateAnonKey(k);
+    if (r.ok) throw new Error("should refuse: " + k.slice(0, 12));
+  }
+});

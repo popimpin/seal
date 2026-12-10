@@ -88,13 +88,14 @@ export function validateAnonKey(
 
   const key = rawKey.trim();
 
-  if (key.startsWith("sb_secret_")) {
-    return {
-      ok: false,
-      reason: "Refused: secret keys (sb_secret_*) are not allowed",
-    };
+  // ALLOWLIST, not a denylist: only a publishable key or an anon-role JWT gets through.
+  // (A denylist on "sb_secret_" let "SB_SECRET_..." pass - found by tests/nearmiss_check.py.)
+  if (key.toLowerCase().startsWith("sb_secret_")) {
+    return { ok: false, reason: "Refused: secret keys (sb_secret_*) are not allowed" };
   }
-
+  if (/^sb_publishable_[A-Za-z0-9_-]{10,}$/.test(key)) {
+    return { ok: true, anonKey: key };
+  }
   const parts = key.split(".");
   if (parts.length === 3) {
     const payloadText = decodeBase64Url(parts[1]);
@@ -103,21 +104,17 @@ export function validateAnonKey(
     }
     try {
       const payload = JSON.parse(payloadText) as Record<string, unknown>;
-      if (
-        typeof payload.role === "string" &&
-        payload.role.toLowerCase() === "service_role"
-      ) {
-        return {
-          ok: false,
-          reason: "Refused: service_role JWTs are not allowed",
-        };
+      if (typeof payload.role === "string" && payload.role.toLowerCase() === "service_role") {
+        return { ok: false, reason: "Refused: service_role JWTs are not allowed" };
+      }
+      if (payload.role === "anon") {
+        return { ok: true, anonKey: key };
       }
     } catch {
       return { ok: false, reason: "Invalid JWT anon_key JSON" };
     }
   }
-
-  return { ok: true, anonKey: key };
+  return { ok: false, reason: "Only a publishable key (sb_publishable_...) or a legacy anon key is accepted" };
 }
 
 /**
