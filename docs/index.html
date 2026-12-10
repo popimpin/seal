@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Seal — Is your Supabase sealed?</title>
+  <style>
+    :root {
+      --bg: #080a0f;
+      --surface: #111520;
+      --surface-2: #171c2b;
+      --border: #232a3d;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #3ecf8e;
+      --accent-ink: #041b11;
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.12);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .board {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .hero {
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.75rem, 6vw, 2.35rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      flex: 1 1 180px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+      flex: 1 1 160px;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+      flex: 0 0 auto;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      min-height: 44px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: var(--mono);
+      margin-bottom: 12px;
+    }
+
+    input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: -6px 0 12px;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .sql-box {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    pre {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #d1fae5;
+    }
+
+    .sql-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .status-msg {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .status-msg.err {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: var(--red-bg);
+      color: #fecaca;
+    }
+
+    .verdict {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .verdict.RED {
+      background: var(--red-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .verdict.GREEN {
+      background: var(--green-bg);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .finding {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--bg);
+    }
+
+    .finding-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-name {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-red { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .badge-green { background: var(--green-bg); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .badge-amber { background: var(--amber-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    .note-line {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+
+    .limits {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .limits ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+
+    .limits li {
+      margin-bottom: 4px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+</head>
+<body>
+  <main class="wrap">
+    <div class="board" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="board-text">Tonight: 0 apps scanned, 0 leaks found, 0 fixed</span>
+    </div>
+
+    <header class="hero">
+      <h1>Is your Supabase sealed?</h1>
+      <p>Scan your own Supabase project in 30 seconds with only your publishable key. Proves ownership first. Never reads a row.</p>
+    </header>
+
+    <div id="config-warning" class="status-msg err hidden">
+      Missing <code>docs/config.js</code> (<code>window.SEAL_CONFIG = { url, key }</code>).
+    </div>
+
+    <section class="card" id="auth-card">
+      <h2 class="card-title">1. Sign in</h2>
+      <div id="auth-signed-out" class="row">
+        <button id="btn-github" class="btn-primary" type="button">Sign in with GitHub</button>
+        <button id="btn-anon" class="btn-secondary" type="button">Continue anonymously</button>
+      </div>
+      <div id="auth-signed-in" class="row hidden">
+        <span id="auth-user-label" style="font-size:0.9rem;color:var(--accent);font-weight:600;">Signed in</span>
+        <button id="btn-signout" class="btn-sm" type="button" style="margin-left:auto;">Sign out</button>
+      </div>
+      <div id="auth-error" class="status-msg err hidden"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">2. Your target project</h2>
+      <label for="project-url">Project URL</label>
+      <input id="project-url" type="url" inputmode="url" autocomplete="off" placeholder="https://abcdefghijklmnopqrst.supabase.co" />
+
+      <label for="anon-key">Publishable (anon) key</label>
+      <input id="anon-key" type="password" autocomplete="off" placeholder="eyJ... or sb_publishable_..." />
+      <p class="hint">Kept in your browser only — never stored or logged. Secret / service_role keys are refused.</p>
+
+      <details>
+        <summary>Optional: table names (if OpenAPI listing is disabled)</summary>
+        <input id="manual-tables" type="text" autocomplete="off" placeholder="users, posts, profiles" />
+      </details>
+
+      <div class="row">
+        <button id="btn-issue" class="btn-primary" type="button">Get proof SQL</button>
+      </div>
+      <div id="issue-error" class="status-msg err hidden"></div>
+
+      <div id="proof-box" class="hidden" style="margin-top:14px;">
+        <p class="hint" style="margin-bottom:6px;color:var(--text);">Run this in your target project's SQL Editor to prove it is yours:</p>
+        <div class="sql-box">
+          <pre id="proof-sql"></pre>
+          <div class="sql-actions">
+            <button id="btn-copy-proof" class="btn-sm" type="button">Copy proof SQL</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button id="btn-scan" class="btn-primary" type="button">Scan</button>
+        </div>
+      </div>
+      <div id="scan-error" class="status-msg err hidden"></div>
+    </section>
+
+    <section id="results-card" class="card hidden">
+      <h2 class="card-title">3. Verdict</h2>
+      <div id="verdict-banner" class="verdict"></div>
+      <div id="notes-box" style="margin-bottom:12px;">
+        <p id="auth-note" class="note-line"></p>
+        <p id="storage-note" class="note-line"></p>
+      </div>
+      <div id="findings-list"></div>
+      <div class="row" style="margin-top:12px;">
+        <button id="btn-rescan" class="btn-secondary" type="button">Re-scan</button>
+      </div>
+    </section>
+
+    <section id="cleanup-card" class="card hidden">
+      <h2 class="card-title">4. Remove proof function</h2>
+      <p class="hint" style="margin-bottom:6px;">Run this in your SQL Editor when you are done:</p>
+      <div class="sql-box">
+        <pre id="removal-sql">drop function public.seal_proof();</pre>
+        <div class="sql-actions">
+          <button id="btn-copy-removal" class="btn-sm" type="button">Copy removal SQL</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card limits">
+      <h2 class="card-title">Honest limits</h2>
+      <ul>
+        <li>A <code>0</code> row count cannot tell &ldquo;sealed by RLS&rdquo; from &ldquo;empty table&rdquo;.</li>
+        <li>Seal sees what <em>visitors</em> see (publishable key), not what a signed-in stranger sees.</li>
+        <li>Never writes to your project, never reads row values, and never stores your publishable key.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const cfg = window.SEAL_CONFIG || {};
+      const boardText = document.getElementById("board-text");
+      const configWarning = document.getElementById("config-warning");
+      const btnGithub = document.getElementById("btn-github");
+      const btnAnon = document.getElementById("btn-anon");
+      const btnSignout = document.getElementById("btn-signout");
+      const authSignedOut = document.getElementById("auth-signed-out");
+      const authSignedIn = document.getElementById("auth-signed-in");
+      const authUserLabel = document.getElementById("auth-user-label");
+      const authError = document.getElementById("auth-error");
+
+      const projectUrlInput = document.getElementById("project-url");
+      const anonKeyInput = document.getElementById("anon-key");
+      const manualTablesInput = document.getElementById("manual-tables");
+      const btnIssue = document.getElementById("btn-issue");
+      const issueError = document.getElementById("issue-error");
+      const proofBox = document.getElementById("proof-box");
+      const proofSqlEl = document.getElementById("proof-sql");
+      const btnCopyProof = document.getElementById("btn-copy-proof");
+      const btnScan = document.getElementById("btn-scan");
+      const btnRescan = document.getElementById("btn-rescan");
+      const scanError = document.getElementById("scan-error");
+
+      const resultsCard = document.getElementById("results-card");
+      const verdictBanner = document.getElementById("verdict-banner");
+      const authNoteEl = document.getElementById("auth-note");
+      const storageNoteEl = document.getElementById("storage-note");
+      const findingsList = document.getElementById("findings-list");
+      const cleanupCard = document.getElementById("cleanup-card");
+      const removalSqlEl = document.getElementById("removal-sql");
+      const btnCopyRemoval = document.getElementById("btn-copy-removal");
+
+      if (!cfg.url || !cfg.key || !window.supabase) {
+        configWarning.classList.remove("hidden");
+        return;
+      }
+
+      const sb = window.supabase.createClient(cfg.url, cfg.key);
+      let currentSession = null;
+
+      function showError(el, msg) {
+        if (!msg) {
+          el.classList.add("hidden");
+          el.textContent = "";
+          return;
+        }
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+
+      async function copyText(text, btn) {
+        try {
+          await navigator.clipboard.writeText(text);
+          const prev = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(() => { btn.textContent = prev; }, 1400);
+        } catch {
+          btn.textContent = "Copy failed";
+        }
+      }
+
+      function renderBoard(row) {
+        if (!row) return;
+        const scanned = row.apps_scanned ?? 0;
+        const leaks = row.leaks_found ?? 0;
+        const fixed = row.fixed ?? 0;
+        boardText.textContent = `Tonight: ${scanned} apps scanned, ${leaks} leaks found, ${fixed} fixed`;
+      }
+
+      async function initBoard() {
+        const { data } = await sb.from("board").select("apps_scanned, leaks_found, fixed").eq("id", 1).maybeSingle();
+        if (data) renderBoard(data);
+
+        sb.channel("board-live")
+          .on("postgres_changes", { event: "*", schema: "public", table: "board", filter: "id=eq.1" }, (payload) => {
+            if (payload.new) renderBoard(payload.new);
+          })
+          .subscribe();
+      }
+
+      function updateAuthUI(session) {
+        currentSession = session;
+        if (session && session.user) {
+          authSignedOut.classList.add("hidden");
+          authSignedIn.classList.remove("hidden");
+          const meta = session.user.user_metadata || {};
+          const handle = meta.user_name || meta.preferred_username || (session.user.is_anonymous ? "Anonymous session" : session.user.email || "Signed in");
+          authUserLabel.textContent = `Signed in: ${handle}`;
+        } else {
+          authSignedOut.classList.remove("hidden");
+          authSignedIn.classList.add("hidden");
+        }
+      }
+
+      sb.auth.getSession().then(({ data }) => updateAuthUI(data.session));
+      sb.auth.onAuthStateChange((_event, session) => updateAuthUI(session));
+
+      btnGithub.addEventListener("click", async () => {
+        showError(authError, "");
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: "github",
+          options: { redirectTo: window.location.origin + window.location.pathname },
+        });
+        if (error) showError(authError, error.message);
+      });
+
+      btnAnon.addEventListener("click", async () => {
+        showError(authError, "");
+        const { error } = await sb.auth.signInAnonymously();
+        if (error) showError(authError, error.message);
+      });
+
+      btnSignout.addEventListener("click", async () => {
+        await sb.auth.signOut();
+      });
+
+      async function callScanFn(payload) {
+        if (!currentSession?.access_token) {
+          throw new Error("Please sign in first.");
+        }
+        const res = await fetch(`${cfg.url.replace(/\/+$/, "")}/functions/v1/scan`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: cfg.key,
+            Authorization: `Bearer ${currentSession.access_token}`,
+          },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `Request failed (${res.status})`);
+        }
+        return data;
+      }
+
+      function getTargetPayload(action) {
+        const project_url = projectUrlInput.value.trim();
+        const anon_key = anonKeyInput.value.trim();
+        const rawTables = manualTablesInput.value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const body = { project_url, anon_key, action };
+        if (rawTables.length > 0) body.tables = rawTables;
+        return body;
+      }
+
+      btnIssue.addEventListener("click", async () => {
+        showError(issueError, "");
+        showError(scanError, "");
+        btnIssue.disabled = true;
+        try {
+          const data = await callScanFn(getTargetPayload("issue"));
+          proofSqlEl.textContent = data.proof_sql;
+          removalSqlEl.textContent = data.removal_sql || "drop function public.seal_proof();";
+          proofBox.classList.remove("hidden");
+          cleanupCard.classList.remove("hidden");
+        } catch (err) {
+          showError(issueError, err.message);
+        } finally {
+          btnIssue.disabled = false;
+        }
+      });
+
+      function renderResults(data) {
+        resultsCard.classList.remove("hidden");
+        const isRed = data.verdict === "RED";
+        verdictBanner.className = `verdict ${isRed ? "RED" : "GREEN"}`;
+        verdictBanner.textContent = isRed
+          ? `RED — ${data.summary.readable} leaky table(s) found`
+          : `GREEN — 0 readable tables (${data.summary.total_tables} checked)`;
+
+        authNoteEl.textContent = data.auth?.note ? `Auth: ${data.auth.note}` : "";
+        storageNoteEl.textContent = data.storage?.note ? `Storage: ${data.storage.note}` : "";
+
+        findingsList.innerHTML = "";
+        if (!data.tables || data.tables.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "note-line";
+          empty.textContent = "No tables returned. If your API OpenAPI listing is off, enter table names above and re-scan.";
+          findingsList.appendChild(empty);
+          return;
+        }
+
+        for (const item of data.tables) {
+          const card = document.createElement("div");
+          card.className = "finding";
+
+          const head = document.createElement("div");
+          head.className = "finding-head";
+
+          const name = document.createElement("span");
+          name.className = "table-name";
+          name.textContent = item.table;
+
+          const badge = document.createElement("span");
+          if (item.status === "READABLE") {
+            badge.className = "badge badge-red";
+            badge.textContent = `READABLE (${item.row_count} rows)`;
+          } else if (item.status === "DENIED") {
+            badge.className = "badge badge-green";
+            badge.textContent = "DENIED (401/403)";
+          } else if (item.status === "NOTHING_VISIBLE") {
+            badge.className = "badge badge-amber";
+            badge.textContent = "NOTHING VISIBLE (0 rows)";
+          } else {
+            badge.className = "badge badge-amber";
+            badge.textContent = item.status;
+          }
+
+          head.appendChild(name);
+          head.appendChild(badge);
+          card.appendChild(head);
+
+          if (item.status === "NOTHING_VISIBLE") {
+            const note = document.createElement("p");
+            note.className = "note-line";
+            note.textContent = "0 rows visible — either sealed by RLS or table is empty.";
+            card.appendChild(note);
+          }
+
+          if (item.fix) {
+            const sqlBox = document.createElement("div");
+            sqlBox.className = "sql-box";
+            const pre = document.createElement("pre");
+            pre.textContent = item.fix;
+            const actions = document.createElement("div");
+            actions.className = "sql-actions";
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "btn-sm";
+            copyBtn.textContent = "Copy fix";
+            copyBtn.addEventListener("click", () => copyText(item.fix, copyBtn));
+            actions.appendChild(copyBtn);
+            sqlBox.appendChild(pre);
+            sqlBox.appendChild(actions);
+            card.appendChild(sqlBox);
+          }
+
+          findingsList.appendChild(card);
+        }
+      }
+
+      async function runScan(triggerBtn) {
+        showError(scanError, "");
+        triggerBtn.disabled = true;
+        const origText = triggerBtn.textContent;
+        triggerBtn.textContent = "Scanning...";
+        try {
+          const data = await callScanFn(getTargetPayload("scan"));
+          renderResults(data);
+          if (data.removal_sql) removalSqlEl.textContent = data.removal_sql;
+          cleanupCard.classList.remove("hidden");
+        } catch (err) {
+          showError(scanError, err.message);
+        } finally {
+          triggerBtn.disabled = false;
+          triggerBtn.textContent = origText;
+        }
+      }
+
+      btnScan.addEventListener("click", () => runScan(btnScan));
+      btnRescan.addEventListener("click", () => runScan(btnRescan));
+      btnCopyProof.addEventListener("click", () => copyText(proofSqlEl.textContent, btnCopyProof));
+      btnCopyRemoval.addEventListener("click", () => copyText(removalSqlEl.textContent, btnCopyRemoval));
+
+      initBoard();
+    })();
+  </script>
+</body>
+</html>
