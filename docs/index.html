@@ -318,6 +318,80 @@
     }
 
     .hidden { display: none !important; }
+
+    /* ===== Seal polish layer: "Terminal Sovereign" x Supabase green ===== */
+    @font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+    @font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+    :root {
+      --color-surface: #07090c; --color-surface-2: #0e1217; --color-surface-3: #141a21;
+      --color-text: #eef2f0; --color-text-dim: #9aa7a1; --color-text-faint: #5f6b66;
+      --color-primary: #3ecf8e; --color-accent: #3ecf8e; --color-border: #1f2730;
+      --color-danger: #ff5a5f; --color-warn: #f5b041;
+      --font-heading: "Space Grotesk", var(--sans); --font-body: "Space Grotesk", var(--sans); --font-data: "JetBrains Mono", var(--mono);
+      --radius-base: 12px;
+      --elev-1: 0 1px 2px rgba(0,0,0,.5);
+      --elev-2: 0 6px 20px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.03) inset;
+      --elev-3: 0 18px 50px rgba(0,0,0,.6), 0 0 0 1px rgba(62,207,142,.12);
+      --ease: cubic-bezier(.2,.7,.2,1);
+      --bg: var(--color-surface); --surface: var(--color-surface-2); --surface-2: var(--color-surface-3);
+      --border: var(--color-border); --text: var(--color-text); --muted: var(--color-text-dim);
+      --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+    body {
+      font-family: var(--font-body); font-size: var(--font-size-md, 16px); line-height: var(--line-height-px, 1.55);
+      background:
+        radial-gradient(900px 420px at 50% -120px, rgba(62,207,142,.13), transparent 70%),
+        linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px) 0 0 / 100% 32px,
+        var(--color-surface);
+    }
+    .hero { padding-top: 24px; }
+    .hero-row { display:flex; align-items:center; gap: 20px; }
+    .hero h1 {
+      font-family: var(--font-heading); font-weight: 700; letter-spacing: -0.035em; line-height: .98;
+      font-size: clamp(44px, 9vw, 76px); margin: 0 0 16px;
+    }
+    .hero h1 .sealed { color: var(--color-primary); }
+    .hero p { font-size: 18px; color: var(--color-text-dim); }
+    .seal-stamp { flex: 0 0 auto; width: clamp(72px, 16vw, 112px); filter: drop-shadow(0 10px 30px rgba(62,207,142,.25)); }
+    .seal-stamp .shield { fill: var(--color-danger); animation: seal-fill 1.6s .5s var(--ease) forwards; }
+    .seal-stamp .check { stroke: var(--color-surface); stroke-dasharray: 40; stroke-dashoffset: 40; animation: seal-check .5s 1.7s var(--ease) forwards; }
+    .seal-stamp .ring { fill: none; stroke: var(--color-primary); stroke-width: 2; opacity: 0; transform-origin: 32px 32px; animation: seal-ring .9s 1.9s var(--ease) forwards; }
+    @keyframes seal-fill { 0%,35% { fill: var(--color-danger); transform: scale(1); } 55% { transform: scale(.9); } 100% { fill: var(--color-primary); transform: scale(1); } }
+    .seal-stamp .shield { transform-origin: 32px 32px; }
+    @keyframes seal-check { to { stroke-dashoffset: 0; } }
+    @keyframes seal-ring { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.6); } }
+    .board { font-family: var(--font-data); font-size: 13px; box-shadow: var(--elev-1); backdrop-filter: blur(6px); }
+    .card, .steps li, .demo-video { box-shadow: var(--elev-2); border-radius: var(--radius-base); }
+    .card { transition: border-color .18s var(--ease), box-shadow .18s var(--ease); }
+    .card:hover { border-color: #2a3540; }
+    .card-title, .section-label { font-family: var(--font-data); letter-spacing: .1em; }
+    .demo-video { box-shadow: var(--elev-3); }
+    .intro .lede { font-size: 18px; }
+    .intro .lede b { color: var(--color-danger); }
+    button, .cta { font-family: var(--font-heading); transition: transform .15s var(--ease), box-shadow .15s var(--ease), background-color .15s var(--ease), border-color .15s var(--ease); }
+    .btn-primary, .cta.primary { box-shadow: 0 6px 18px rgba(62,207,142,.25); }
+    button:hover:not(:disabled), .cta:hover { transform: translateY(-1px); }
+    .btn-primary:hover:not(:disabled), .cta.primary:hover { box-shadow: 0 10px 28px rgba(62,207,142,.38); }
+    .btn-secondary:hover, .btn-sm:hover, .cta.ghost:hover { border-color: var(--color-primary); }
+    button:active:not(:disabled), .cta:active { transform: translateY(0); }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    input { font-family: var(--font-data); transition: border-color .15s var(--ease), box-shadow .15s var(--ease); }
+    input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(62,207,142,.18); outline: none; }
+    pre, code, .table-name, .badge, .chip { font-family: var(--font-data); }
+    .verdict { font-family: var(--font-heading); font-size: 22px; letter-spacing: -0.01em; box-shadow: var(--elev-2); }
+    .verdict.RED { animation: pulse-red 1.2s var(--ease) 1; }
+    .verdict.GREEN { animation: pulse-green 1.2s var(--ease) 1; }
+    @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(255,90,95,.5); } 100% { box-shadow: 0 0 0 18px rgba(255,90,95,0); } }
+    @keyframes pulse-green { 0% { box-shadow: 0 0 0 0 rgba(62,207,142,.5); } 100% { box-shadow: 0 0 0 18px rgba(62,207,142,0); } }
+    .wrap > * { animation: rise .6s var(--ease) both; }
+    .wrap > *:nth-child(1) { animation-delay: 0ms; } .wrap > *:nth-child(2) { animation-delay: 70ms; }
+    .wrap > *:nth-child(3) { animation-delay: 140ms; } .wrap > *:nth-child(4) { animation-delay: 210ms; }
+    .wrap > *:nth-child(5) { animation-delay: 280ms; } .wrap > *:nth-child(n+6) { animation-delay: 350ms; }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .seal-stamp .shield { fill: var(--color-primary); } .seal-stamp .check { stroke-dashoffset: 0; }
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
   <script src="./config.js"></script>
@@ -330,7 +404,14 @@
     </div>
 
     <header class="hero">
-      <h1>Is your Supabase sealed?</h1>
+      <div class="hero-row">
+        <h1>Is your Supabase <span class="sealed">sealed?</span></h1>
+        <svg class="seal-stamp" viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="ring" cx="32" cy="32" r="28"/>
+          <path class="shield" d="M32 6 L53 14 V30 C53 44 44 54 32 58 C20 54 11 44 11 30 V14 Z"/>
+          <path class="check" d="M22 32 L29 39 L43 24" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
       <p>Scan your own Supabase project in 30 seconds with only your publishable key. Proves ownership first. Never reads a row.</p>
     </header>
 
