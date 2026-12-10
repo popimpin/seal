@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-rJ7AKZqiCaPXB6SeovuRf085Jx5IYecy8tKW0hMmG0c='; connect-src https://mldfxwsjwkfcbfthozgf.supabase.co wss://mldfxwsjwkfcbfthozgf.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; form-action 'none'; base-uri 'none'; object-src 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Seal — Is your Supabase sealed?</title>
   <meta name="description" content="Scan your own Supabase project in 30 seconds: prove it's yours, scan with the public key, never read a row. Red or green per table, with the fix." />
@@ -301,7 +302,7 @@
 
     .hidden { display: none !important; }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
   <script src="./config.js"></script>
 </head>
 <body>
