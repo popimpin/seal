@@ -40,6 +40,8 @@ the publishable key, and never reads a row. You get red or green per table, plus
 | Hammering | 1 request / 10 s and 30 / hour per user, counted on **every** attempt (failed proofs too) | case 7 → 429 |
 | Empty scan reads as safe | 0 tables found = `UNKNOWN`, never GREEN | caught live: the first run said GREEN on 0 tables |
 | Our own app leaking | RLS + explicit grants | `tests/cross_user_check.py`: 41/41; `--negative` opens a table and the check FAILS |
+| Key near-misses (`SB_SECRET_…`, blank, objects) | key guard is an **allowlist**: only `sb_publishable_…` or an anon-role JWT | `tests/nearmiss_check.py`: 22/22 refused live, including 16 URL tricks (userinfo, port, suffix domain, unicode dot, metadata IP). The first run found `SB_SECRET_` slipping past a denylist |
+| Tampered CDN script / injected script | supabase-js pinned to 2.120.0 with SRI. Strict CSP allows only our project, jsdelivr and the hashed inline script | live run: full flow, 0 console errors |
 | Shared venue IP | anonymous sign-in limit raised from 30 to 200 / hour / IP | Auth config |
 
 Stored: table names, counts and fix text. **Not stored:** your key, or any row value.
